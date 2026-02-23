@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Responsive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #FAFAFA;
+            --surface: #FFFFFF;
+            --border: #EAEAEA;
+            --text: #171717;
+            --text-secondary: #737373;
+            --text-tertiary: #A3A3A3;
+            --primary: #171717;
+            --primary-hover: #383838;
+            --danger: #DC2626;
+            --danger-bg: #FEF2F2;
+            --danger-border: #FEE2E2;
+            --success: #059669;
+            --success-bg: #ECFDF5;
+            --warning: #D97706;
+            --warning-bg: #FFFBEB;
+            --focus-ring: rgba(23, 23, 23, 0.1);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            line-height: 1.5; 
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Layout & Sidebar */
+        .layout { display: flex; min-height: 100vh; overflow-x: hidden; }
+        
+        .sidebar { 
+            width: 260px; 
+            background: var(--surface); 
+            border-right: 1px solid var(--border); 
+            padding: 32px 0; 
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .logo { 
+            font-size: 16px; 
+            font-weight: 600; 
+            padding: 0 32px 32px; 
+            margin-bottom: 16px; 
+            letter-spacing: -0.01em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-sidebar {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        
+        .nav-item { 
+            display: block; 
+            padding: 10px 16px; 
+            margin: 4px 16px;
+            color: var(--text-secondary); 
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            text-decoration: none; 
+            transition: all 0.2s ease; 
+            cursor: pointer; 
+        }
+        
+        .nav-item:hover { color: var(--text); background: var(--bg); }
+        
+        .nav-item.active { 
+            color: var(--primary); 
+            background: var(--bg); 
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            border: 1px solid var(--border);
+        }
+
+        /* Sidebar Overlay for Mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(2px);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Main Content */
+        .main { 
+            flex: 1; 
+            padding: 48px; 
+            overflow-y: auto; 
+            background: var(--surface); 
+            width: 100%;
+        }
+        
+        .header { 
+            display: flex; 
+            align-items: center; 
+            gap: 16px;
+            margin-bottom: 40px; 
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px;
+            cursor: pointer;
+            color: var(--text);
+            align-items: center;
+            justify-content: center;
+        }
+        
+        h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+        h2 { font-size: 16px; font-weight: 600; margin-bottom: 20px; color: var(--text); }
+        
+        .card { 
+            background: var(--surface); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            padding: 32px; 
+            margin-bottom: 32px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.01);
+            width: 100%;
+        }
+
+        /* Forms & Inputs */
+        .form { display: flex; gap: 16px; flex-wrap: wrap; }
+        
+        input, select, textarea {
+            flex: 1; 
+            min-width: 150px; 
+            padding: 10px 14px; 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            font-size: 14px; 
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface);
+            transition: all 0.2s ease; 
+        }
+        
+        input::placeholder, select::placeholder { color: var(--text-tertiary); }
+        
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: var(--text-secondary); 
+            box-shadow: 0 0 0 3px var(--focus-ring); 
+        }
+
+        /* Buttons */
+        .btn { 
+            padding: 10px 20px; 
+            border: 1px solid transparent; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            font-weight: 500; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+        }
+        
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        
+        .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+        .btn-danger:hover { background: #FEE2E2; }
+        
+        .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+        .btn-ghost:hover { background: var(--bg); }
+        
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+        /* Responsive Tables */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        
+        th { 
+            text-align: left; 
+            padding: 12px 16px; 
+            font-size: 12px; 
+            font-weight: 500; 
+            color: var(--text-secondary); 
+            text-transform: uppercase; 
+            letter-spacing: 0.05em; 
+            border-bottom: 1px solid var(--border); 
+            white-space: nowrap;
+        }
+        
+        td { 
+            padding: 16px; 
+            font-size: 14px;
+            color: var(--text);
+            border-bottom: 1px solid var(--border); 
+            vertical-align: middle; 
+        }
+        
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background-color: var(--bg); transition: background-color 0.2s ease; }
+        
+        .actions { display: flex; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; }
+
+        /* Badges */
+        .badge { 
+            display: inline-block; 
+            padding: 4px 10px; 
+            border-radius: 20px; 
+            font-size: 12px; 
+            font-weight: 500; 
+            letter-spacing: 0.02em;
+        }
+        .badge-pending { background: #F3F4F6; color: #374151; border: 1px solid #E5E7EB; }
+        .badge-processing { background: #EFF6FF; color: #1D4ED8; border: 1px solid #DBEAFE; }
+        .badge-shipped { background: #F5F3FF; color: #6D28D9; border: 1px solid #EDE9FE; }
+        .badge-delivered { background: var(--success-bg); color: var(--success); border: 1px solid #D1FAE5; }
+        .badge-cancelled { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+        .empty { text-align: center; padding: 64px 24px; color: var(--text-tertiary); font-size: 14px; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.2); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 1050; opacity: 0; transition: opacity 0.2s ease; padding: 16px; }
+        .modal.show { display: flex; opacity: 1; }
+        
+        .modal-content { 
+            background: var(--surface); 
+            border-radius: 16px; 
+            padding: 32px; 
+            width: 100%; 
+            max-width: 480px; 
+            max-height: 90vh; 
+            overflow-y: auto; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            transform: translateY(10px);
+            transition: transform 0.2s ease;
+        }
+        .modal.show .modal-content { transform: translateY(0); }
+        
+        .modal h2 { margin-bottom: 24px; font-size: 18px; }
+        .modal-field { margin-bottom: 20px; }
+        .modal-field label { display: block; font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; }
+        .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 32px; }
+        .modal-row { display: flex; gap: 16px; }
+
+        /* Toasts */
+        .toast { 
+            position: fixed; 
+            bottom: 32px; 
+            right: 32px; 
+            padding: 14px 24px; 
+            background: var(--primary); 
+            color: white; 
+            border-radius: 8px; 
+            font-size: 14px; 
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            opacity: 0; 
+            transform: translateY(10px); 
+            transition: all 0.3s ease; 
+            z-index: 2000; 
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.error { background: var(--danger); }
+
+        /* Section Visibility */
+        .section { display: none; animation: fadeIn 0.3s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Login Section */
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            padding: 16px;
+        }
+        .login-container {
+            background: var(--surface);
+            padding: 48px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-logo { text-align: center; margin-bottom: 40px; }
+        .login-form input { width: 100%; padding: 12px 16px; margin-bottom: 20px; }
+        .login-form button { width: 100%; padding: 12px; background: var(--primary); border: none; border-radius: 8px; color: white; cursor: pointer; }
+        
+
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+        @media (max-width: 1024px) {
+            .main { padding: 32px 24px; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                transform: translateX(-100%);
+                box-shadow: 4px 0 24px rgba(0,0,0,0.05);
+            }
+            
+            .sidebar.open { transform: translateX(0); }
+            
+            .sidebar-overlay.show { display: block; opacity: 1; }
+            
+            .menu-toggle { display: flex; }
+            .close-sidebar { display: block; }
+
+            .main { padding: 24px 16px; }
+            
+            .card { padding: 20px; margin-bottom: 24px; }
+
+            .form { flex-direction: column; gap: 12px; }
+            
+            input[style], select[style] { max-width: 100% !important; }
+            
+            .modal-content { padding: 24px; }
+            .modal-row { flex-direction: column; gap: 0; }
+            .modal-actions { flex-direction: column; }
+            .modal-actions .btn { width: 100%; }
+            .modal-actions .btn-ghost { order: 2; border: none; }
+
+            .toast {
+                bottom: 16px; left: 16px; right: 16px; text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-page" id="loginSection">
+        <div class="login-container">
+            <div class="login-logo">
+                <h1 style="color: var(--text); margin-bottom: 8px;">Workspace</h1>
+                <p style="color: var(--text-secondary); font-size: 14px;">Sign in to your admin panel</p>
+            </div>
+            <form class="login-form" id="loginForm">
+                <input type="text" id="loginEmail" placeholder="Email address" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="layout" id="app" style="display: none;">
+        
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                Administration
+                <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
+            </div>
+            <div class="nav-item active" data-section="products">Products</div>
+            <div class="nav-item" data-section="categories">Categories</div>
+            <div class="nav-item" data-section="orders">Orders</div>
+            <div style="flex-grow: 1;"></div>
+            <div class="nav-item" onclick="logout()" style="margin-bottom: 32px;">Logout</div>
+        </aside>
+
+        <main class="main" id="mainContent">
+            
+            <div class="section active" id="productsSection">
+                <div class="header">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                    </button>
+                    <h1>Products</h1>
+                </div>
+                <div class="card">
+                    <h2>Add New Product</h2>
+                    <form id="addProductForm" class="form">
+                        <input type="text" id="productName" placeholder="Product name" required>
+                        <input type="text" id="productDescription" placeholder="Brief description">
+                        <input type="number" id="productPrice" placeholder="Price ($)" step="0.01" min="0" required style="max-width: 140px;">
+                        <input type="number" id="productStock" placeholder="Stock" min="0" required style="max-width: 120px;">
+                        <select id="productCategory"><option value="">Category</option></select>
+                        <button type="submit" class="btn btn-primary">Create Product</button>
+                    </form>
+                </div>
+                <div class="card" style="padding: 0;">
+                    <div id="productsList"></div>
+                </div>
+            </div>
+
+            <div class="section" id="categoriesSection">
+                <div class="header">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                    </button>
+                    <h1>Categories</h1>
+                </div>
+                <div class="card">
+                    <h2>Create Category</h2>
+                    <form id="addCategoryForm" class="form">
+                        <input type="text" id="categoryName" placeholder="Category name" required>
+                        <input type="text" id="categoryDescription" placeholder="Description">
+                        <button type="submit" class="btn btn-primary">Create Category</button>
+                    </form>
+                </div>
+                <div class="card" style="padding: 0;">
+                    <div id="categoriesList"></div>
+                </div>
+            </div>
+
+            <div class="section" id="ordersSection">
+                <div class="header">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                    </button>
+                    <h1>Orders</h1>
+                </div>
+                <div class="card" style="padding: 0;">
+                    <div id="ordersList"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h2>Edit Product</h2>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="modal-field">
+                    <label>Product Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="modal-field">
+                    <label>Description</label>
+                    <textarea id="editDescription" rows="3" style="resize: none;"></textarea>
+                </div>
+                <div class="modal-row">
+                    <div class="modal-field" style="flex: 1;">
+                        <label>Price ($)</label>
+                        <input type="number" id="editPrice" step="0.01" min="0" required>
+                    </div>
+                    <div class="modal-field" style="flex: 1;">
+                        <label>Inventory Stock</label>
+                        <input type="number" id="editStock" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal()" class="btn btn-ghost">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_URL = 'http://localhost:8080';
+        let token = localStorage.getItem('adminToken');
+        let categories = [];
+        let products = [];
+        let orders = [];
+
+        if (token) showAdmin();
+
+        function showToast(msg, type = '') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show ' + type;
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function showAdmin() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('app').style.display = 'flex';
+            loadCategories();
+            loadProducts();
+            loadOrders();
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            token = null;
+            location.reload();
+        }
+
+        // Mobile Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item[data-section]').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(item.dataset.section + 'Section').classList.add('active');
+                
+                // Close sidebar on mobile after navigating
+                if (window.innerWidth <= 768) {
+                    toggleSidebar();
+                }
+            });
+        });
+
+        // Login
+        document.getElementById('loginForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const res = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Login failed');
+                
+                token = data.token;
+                localStorage.setItem('adminToken', token);
+                showAdmin();
+                showToast('Logged in successfully', 'success');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        };
+
+        // --- Render Functions with Responsive Wrappers ---
+        
+        async function loadCategories() {
+            try {
+                const res = await fetch(`${API_URL}/api/categories`);
+                if(!res.ok) return; 
+                categories = await res.json();
+                renderCategories();
+                
+                const select = document.getElementById('productCategory');
+                select.innerHTML = '<option value="">Category</option>' + 
+                    categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            } catch(e) {}
+        }
+
+        function renderCategories() {
+            const list = document.getElementById('categoriesList');
+            if (!categories.length) {
+                list.innerHTML = '<div class="empty">No categories available.</div>';
+                return;
+            }
+            list.innerHTML = `<div class="table-responsive"><table>
+                <thead><tr><th>ID</th><th>Name</th><th>Slug</th><th>Description</th><th></th></tr></thead>
+                <tbody>${categories.map(c => `<tr>
+                    <td style="color: var(--text-tertiary);">#${c.id}</td>
+                    <td><strong>${c.name}</strong></td>
+                    <td style="color: var(--text-secondary);">${c.slug}</td>
+                    <td style="color: var(--text-secondary);">${c.description || '—'}</td>
+                    <td style="text-align: right;"><button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.id})">Delete</button></td>
+                </tr>`).join('')}</tbody>
+            </table></div>`;
+        }
+
+        document.getElementById('addCategoryForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('categoryName').value,
+                description: document.getElementById('categoryDescription').value
+            };
+            try {
+                const res = await fetch(`${API_URL}/api/admin/categories`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(data)
+                });
+                if (!res.ok) throw new Error('Failed to create category');
+                showToast('Category created', 'success');
+                e.target.reset();
+                loadCategories();
+            } catch (err) { showToast(err.message, 'error'); }
+        };
+
+        async function deleteCategory(id) {
+            if (!confirm('Are you sure you want to delete this category?')) return;
+            try {
+                const res = await fetch(`${API_URL}/api/admin/categories/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Failed to delete');
+                showToast('Category deleted', 'success');
+                loadCategories();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function loadProducts() {
+            try {
+                const res = await fetch(`${API_URL}/api/products`);
+                if(!res.ok) return;
+                const data = await res.json();
+                products = data.products || [];
+                renderProducts();
+            } catch(e) {}
+        }
+
+        function renderProducts() {
+            const list = document.getElementById('productsList');
+            if (!products.length) {
+                list.innerHTML = '<div class="empty">No products available.</div>';
+                return;
+            }
+            list.innerHTML = `<div class="table-responsive"><table>
+                <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead>
+                <tbody>${products.map(p => `<tr>
+                    <td style="color: var(--text-tertiary);">#${p.id}</td>
+                    <td><strong>${p.name}</strong></td>
+                    <td style="color: var(--text-secondary);">${p.category?.name || '—'}</td>
+                    <td style="font-weight: 500;">$${parseFloat(p.price).toFixed(2)}</td>
+                    <td style="font-weight: 500; color: ${p.stock < 5 ? 'var(--danger)' : 'var(--text-secondary)'}">${p.stock}</td>
+                    <td style="text-align: right;">
+                        <div class="actions">
+                            <button class="btn btn-ghost btn-sm" onclick="openEdit(${p.id})">Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
+                        </div>
+                    </td>
+                </tr>`).join('')}</tbody>
+            </table></div>`;
+        }
+
+        document.getElementById('addProductForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const categoryId = document.getElementById('productCategory').value;
+            const data = {
+                name: document.getElementById('productName').value,
+                description: document.getElementById('productDescription').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                stock: parseInt(document.getElementById('productStock').value),
+                category_id: categoryId ? parseInt(categoryId) : null
+            };
+            try {
+                const res = await fetch(`${API_URL}/api/admin/products`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(data)
+                });
+                if (!res.ok) throw new Error('Failed to create product');
+                showToast('Product created', 'success');
+                e.target.reset();
+                loadProducts();
+            } catch (err) { showToast(err.message, 'error'); }
+        };
+
+        function openEdit(id) {
+            const p = products.find(x => x.id === id);
+            document.getElementById('editId').value = id;
+            document.getElementById('editName').value = p.name;
+            document.getElementById('editDescription').value = p.description || '';
+            document.getElementById('editPrice').value = p.price;
+            document.getElementById('editStock').value = p.stock;
+            document.getElementById('editModal').classList.add('show');
+        }
+
+        function closeModal() { document.getElementById('editModal').classList.remove('show'); }
+
+        document.getElementById('editForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const data = {
+                name: document.getElementById('editName').value,
+                description: document.getElementById('editDescription').value,
+                price: parseFloat(document.getElementById('editPrice').value),
+                stock: parseInt(document.getElementById('editStock').value)
+            };
+            try {
+                const res = await fetch(`${API_URL}/api/admin/products/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify(data)
+                });
+                if (!res.ok) throw new Error('Failed to update');
+                showToast('Product updated', 'success');
+                closeModal();
+                loadProducts();
+            } catch (err) { showToast(err.message, 'error'); }
+        };
+
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            try {
+                const res = await fetch(`${API_URL}/api/admin/products/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Failed to delete');
+                showToast('Product deleted', 'success');
+                loadProducts();
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+
+        async function loadOrders() {
+            try {
+                const res = await fetch(`${API_URL}/api/admin/orders`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if(!res.ok) return;
+                orders = await res.json();
+                renderOrders();
+            } catch(e) {}
+        }
+
+        function renderOrders() {
+            const list = document.getElementById('ordersList');
+            if (!orders.length) {
+                list.innerHTML = '<div class="empty">No orders available.</div>';
+                return;
+            }
+            list.innerHTML = `<div class="table-responsive"><table>
+                <thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Phone</th><th>Date</th><th></th></tr></thead>
+                <tbody>${orders.map(o => `<tr>
+                    <td style="color: var(--text-tertiary);">#${o.id}</td>
+                    <td>${o.user?.name || 'Guest'}</td>
+                    <td style="font-weight: 500;">$${parseFloat(o.total).toFixed(2)}</td>
+                    <td><span class="badge badge-${o.status}">${o.status}</span></td>
+                    <td style="color: var(--text-secondary);">${o.phone || '—'}</td>
+                    <td style="color: var(--text-secondary);">${new Date(o.created_at).toLocaleDateString()}</td>
+                    <td style="text-align: right;">
+                        <select onchange="updateOrderStatus(${o.id}, this.value)" style="padding: 6px 10px; min-width: 120px; font-size: 13px;">
+                            <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="processing" ${o.status === 'processing' ? 'selected' : ''}>Processing</option>
+                            <option value="shipped" ${o.status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                            <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                            <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                        </select>
+                    </td>
+                </tr>`).join('')}</tbody>
+            </table></div>`;
+        }
+
+        async function updateOrderStatus(id, status) {
+            try {
+                const res = await fetch(`${API_URL}/api/admin/orders/${id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ status })
+                });
+                if (!res.ok) throw new Error('Failed to update');
+                showToast('Order status updated', 'success');
+                loadOrders();
+            } catch (err) {
+                showToast(err.message, 'error');
+                loadOrders();
+            }
+        }
+    </script>
+</body>
+</html>
